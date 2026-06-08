@@ -19,6 +19,7 @@ public class AlbumDao {
     }
 
     public List<Album> getAlbumsByArtist(int artistId) {
+
         List<Album> albums = new ArrayList<>();
         String query = "SELECT al.album_id, al.artist_id, al.title, al.release_year, ar.name as artist_name " +
                 "FROM albums al " +
@@ -26,10 +27,8 @@ public class AlbumDao {
                 "WHERE al.artist_id = ? " +
                 "ORDER BY al.release_year DESC";
 
-        try {
-            Connection connection = dataManager.getConnection();
-
-            try (PreparedStatement statement = connection.prepareStatement(query)) {
+        try (Connection connection = dataManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
 
                 statement.setInt(1, artistId);
 
@@ -39,14 +38,12 @@ public class AlbumDao {
                         int artId = results.getInt("artist_id");
                         String title = results.getString("title");
                         int releaseYear = results.getInt("release_year");
-                        String artistName = results.getString("artist");
+                        String artistName = results.getString("artist_name");
 
                         albums.add(new Album(albumId, artId, title, releaseYear, artistName));
                     }
                 }
-            }
-
-        } catch (SQLException e) {
+            } catch (SQLException e) {
             System.err.println("Error getting albums for artist: " + e.getMessage());
             e.printStackTrace();
         }
